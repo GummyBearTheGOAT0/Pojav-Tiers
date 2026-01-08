@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pojav Tiers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0e14;
+  --card:#161b26;
+  --border:#232a3b;
+  --accent:#ffb400;
+  --accent-glow:#ffb40040;
+  --dim:#94a3b8;
+  --text:#e2e8f0;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui;}
+body { background:var(--bg); color:var(--text); overflow-x:hidden; }
+
+/* HEADER */
+header { background:#12161f; border-bottom:1px solid var(--border); padding:20px; font-size:28px; font-weight:800; text-align:center; letter-spacing:1px; text-transform:uppercase;}
+header span { color:var(--accent); text-shadow:0 0 15px var(--accent-glow);}
+header small { display:block; font-size:13px; color:var(--dim); font-weight:600; margin-top:4px;}
+
+/* NAVIGATION */
+.nav { display:flex; gap:8px; overflow-x:auto; padding:10px; background:#12161f; border-bottom:1px solid var(--border);}
+.nav button { background:none; border:none; color:var(--dim); padding:10px 16px; font-weight:700; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:0.2s; font-size:15px;}
+.nav button.active { color:#fff; background:#1c2230; box-shadow:0 0 10px var(--accent-glow);}
+.nav button:hover { background:#1f2433; color:#fff;}
+.nav img {width:20px;height:20px;object-fit:contain}
+
+/* SEARCH */
+.controls { padding:15px; display:flex; gap:10px; justify-content:center;}
+input, select { background:var(--card); border:1px solid var(--border); color:#fff; padding:10px 14px; border-radius:8px; transition:0.2s; font-size:15px;}
+input:hover, select:hover {border-color:var(--accent);}
+input {width:100%;max-width:400px;}
+
+/* PLAYER LIST */
+.list { padding:15px; display:flex; flex-direction:column; gap:10px; max-width:700px; margin:auto;}
+.player { background:var(--card); border:1px solid var(--border); padding:12px; border-radius:10px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:0.25s; position:relative;}
+.player:hover { transform:scale(1.02); box-shadow:0 0 15px var(--accent-glow);}
+.player img { width:50px; height:50px; border-radius:6px;}
+.player .info { flex:1;}
+.player b { font-size:17px; font-weight:700;}
+.player .tier { color:var(--accent); font-weight:700; font-size:14px;}
+.player small { color:var(--dim); display:block; font-size:13px;}
+
+/* PROFILE POPUP */
+.profile-popup { position:fixed; top:50%;left:50%; transform:translate(-50%,-50%); background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px; display:none; z-index:1000; width:360px; animation:fadeIn 0.25s ease; box-shadow:0 0 30px var(--accent-glow);}
+@keyframes fadeIn { from{opacity:0;transform:translate(-50%,-48%);} to{opacity:1;transform:translate(-50%,-50%);} }
+.profile-popup h3 { margin:10px 0 5px; text-align:center; font-size:20px;}
+.profile-popup .title { text-align:center; color:var(--accent); font-weight:700; margin-bottom:10px; font-size:14px;}
+.profile-popup img.bust { display:block; width:90px; height:90px; margin:0 auto 10px; border-radius:10px; box-shadow:0 0 10px var(--accent-glow);}
+.profile-popup table { width:100%; border-collapse:collapse;}
+.profile-popup td { padding:6px 4px; border-bottom:1px solid var(--border); font-size:14px;}
+.profile-popup .close { display:block; text-align:center; margin-top:12px; cursor:pointer; color:var(--accent); font-weight:700; transition:0.2s;}
+.profile-popup .close:hover {color:#ff9f00;}
+
+/* ADMIN PANEL */
+.admin-panel { display:none; padding:15px; background:#1c2230; border-top:1px solid var(--border);}
+.admin-panel h2 { margin-top:0; color:var(--accent);}
+.admin-panel label { display:block; margin:8px 0 4px; font-weight:700;}
+.admin-panel select { width:100%; margin-bottom:5px; padding:8px; border-radius:6px; border:1px solid var(--border); background:var(--card); color:#fff;}
+.admin-panel button { margin-top:10px; padding:10px; border:none; background:var(--accent); color:#000; font-weight:700; cursor:pointer; border-radius:6px; transition:0.2s;}
+.admin-panel button:hover {background:#ff9f00;}
+
+/* LOGIN MODAL */
+.login-modal { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); display:none; align-items:center; justify-content:center; z-index:1000;}
+.login-modal .box { background:var(--card); padding:20px; border-radius:10px; width:300px;}
+.login-modal input { width:100%; margin-bottom:10px; padding:10px; border-radius:6px; border:1px solid var(--border); background:#12161f; color:#fff;}
+.login-modal button { width:100%; padding:10px; border:none; border-radius:6px; background:var(--accent); color:#000; font-weight:700; cursor:pointer; transition:0.2s;}
+.login-modal button:hover {background:#ff9f00;}
+
+footer { text-align:center; padding:15px; color:var(--dim); font-size:13px;}
+</style>
+</head>
+<body>
+
+<header>
+  Pojav <span>Tiers</span>
+  <small> • Official Pojav Tier List • </small>
+</header>
+
+<div class="nav" id="nav"></div>
+
+<div class="controls">
+  <input id="search" placeholder="Search player..." oninput="onSearch()">
+</div>
+
+<div class="list" id="list"></div>
+
+<div class="admin-panel" id="adminPanel">
+  <h2>Admin Panel</h2>
+  <label>Action:</label>
+  <select id="adminAction" onchange="showAdminForm()">
+    <option value="">Select Action</option>
+    <option value="add">Add Player</option>
+    <option value="edit">Edit Player</option>
+    <option value="remove">Remove Player</option>
+  </select>
+  <div id="adminForm"></div>
+</div>
+
+<div class="profile-popup" id="profilePopup">
+  <img id="profileBust" class="bust">
+  <h3 id="profileName"></h3>
+  <div class="title" id="combatTitle"></div>
+  <table id="profileTable"></table>
+  <span class="close" onclick="closeProfile()">Close</span>
+</div>
+
+<div class="login-modal" id="loginModal">
+  <div class="box">
+    <h2>Admin Login</h2>
+    <input id="adminUser" placeholder="Username">
+    <input id="adminPass" placeholder="Password" type="password">
+    <button onclick="loginAdmin()">Login</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 Offcial Pojav Tierlist Authority — copying this website will result a DMCA.
+</footer>
+
+<script>
+// ===== MODES & POINTS =====
+const modes = [
+ {id:"Overall",icon:"🏆"},
+ {id:"Vanilla",icon:"https://mctiers.com/tier_icons/vanilla.svg"},
+ {id:"Pot",icon:"https://mctiers.com/tier_icons/pot.svg"},
+ {id:"NethPot",icon:"https://mctiers.com/tier_icons/nethop.svg"},
+ {id:"Sword",icon:"https://mctiers.com/tier_icons/sword.svg"},
+ {id:"Axe",icon:"https://mctiers.com/tier_icons/axe.svg"},
+ {id:"Uhc",icon:"https://mctiers.com/tier_icons/uhc.svg"},
+ {id:"Smp",icon:"https://mctiers.com/tier_icons/smp.svg"},
+ {id:"Mace",icon:"https://mctiers.com/tier_icons/mace.svg"}
+];
+const TIER_POINTS = {
+  "HT1":100,"LT1":90,"HT2":80,"LT2":70,"HT3":60,"LT3":50,
+  "HT4":40,"LT4":30,"HT5":20,"LT5":10,"UNRANKED":0
+};
+
+// ===== SECURE ADMIN HASHES =====
+const ADMIN_TRIGGER_HASH="42bd3413aa777a8f9fccda69771c7519dcfdba01a2df402e9468e34afe5d9bd8";
+const ADMIN_USER_HASH="de2f72d01335e23632c95f90a8b21ab3742a585278adae2d7b98e045b2e3bd48";
+const ADMIN_PASS_HASH="62bcf26686a5fa7a8c74aea4fb5c68acc860db3874d9dea28f853124c7877f16";
+const SALT="R8mK3XwZ6vQpN1BfT9sLjC5aD2yG0H4eUoIiW7rVtSxAkFqPbMzYhEnLdOcJgVuRk9Xc2TjM8AqNp4WbFs6DyZhG1LvOuEi0KmS5QrTyHaJfC7BwVz3PgL";
+
+let mode="Overall";
+let players=JSON.parse(localStorage.getItem("poj_players")||"[]");
+let adminUnlocked=false;
+
+// ===== SHA256 =====
+async function sha256(msg){
+  const buf = new TextEncoder().encode(SALT + msg);
+  const hash = await crypto.subtle.digest("SHA-256", buf);
+  return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+// ===== RENDER NAV =====
+function renderNav(){
+  nav.innerHTML="";
+  modes.forEach(m=>{
+    const b=document.createElement("button");
+    b.className=m.id===mode?"active":"";
+    b.innerHTML=m.icon.startsWith("http")?`<img src="${m.icon}">${m.id}`:`${m.icon} ${m.id}`;
+    b.onclick=()=>{mode=m.id; renderNav(); render();};
+    nav.appendChild(b);
+  });
+}
+
+// ===== RENDER PLAYERS =====
+function updateOverall(){
+  players.forEach(p=>{
+    let bestTier="UNRANKED",bestPts=0;
+    modes.forEach(m=>{
+      if(m.id!=="Overall"){
+        const t=p.tiers[m.id]||"UNRANKED";
+        const pts=TIER_POINTS[t.toUpperCase()]||0;
+        if(pts>bestPts){bestPts=pts; bestTier=t.toUpperCase();}
+      }
+    });
+    p.tiers.Overall=bestTier;
+  });
+  save();
+}
+
+function render(){
+  updateOverall();
+  list.innerHTML="";
+  const q = search.value.toLowerCase();
+  const filtered = players.filter(p=>p.name.toLowerCase().includes(q));
+  const sorted = filtered.sort((a,b)=>{
+    return (TIER_POINTS[b.tiers[mode]]||0) - (TIER_POINTS[a.tiers[mode]]||0);
+  });
+  sorted.forEach((p,index)=>{
+    const rank=index+1;
+    const div=document.createElement("div");
+    div.className="player";
+    div.innerHTML=`
+      <img src="https://render.crafty.gg/3d/bust/${p.name}">
+      <div class="info">
+        <b>${p.name}</b><br>
+        <span class="tier">${mode} Tier: ${p.tiers[mode]||"UNRANKED"} (#${rank})</span>
+      </div>
+    `;
+    div.onclick=()=>showProfile(p);
+    list.appendChild(div);
+  });
+}
+
+function save(){localStorage.setItem("poj_players",JSON.stringify(players));}
+
+// ===== PROFILE POPUP =====
+function showProfile(p){
+  document.getElementById("profileBust").src=`https://render.crafty.gg/3d/bust/${p.name}`;
+  document.getElementById("profileName").innerText=p.name;
+  document.getElementById("combatTitle").innerText="";
+  const table=document.getElementById("profileTable");
+  table.innerHTML="";
+  modes.forEach(m=>{
+    if(m.id==="Overall") return;
+    const tier=p.tiers[m.id]||"UNRANKED";
+    table.innerHTML+=`<tr><td><img src="${m.icon}" style="width:20px;height:20px;vertical-align:middle;margin-right:4px;">${m.id}</td><td style="text-align:right;color:var(--accent);font-weight:700;">${tier}</td></tr>`;
+  });
+  document.getElementById("profilePopup").style.display="block";
+}
+function closeProfile(){document.getElementById("profilePopup").style.display="none";}
+
+// ===== ADMIN =====
+async function onSearch(){
+  const hash=await sha256(search.value);
+  if(hash===ADMIN_TRIGGER_HASH){ document.getElementById("loginModal").style.display="flex"; search.value=""; }
+  render();
+}
+
+async function loginAdmin(){
+  const u=document.getElementById("adminUser").value;
+  const p=document.getElementById("adminPass").value;
+  const uh=await sha256(u);
+  const ph=await sha256(p);
+  if(uh===ADMIN_USER_HASH && ph===ADMIN_PASS_HASH){
+    adminUnlocked=true;
+    document.getElementById("loginModal").style.display="none";
+    document.getElementById("adminPanel").style.display="block";
+    alert("Admin unlocked!");
+  } else alert("Wrong credentials!");
+}
+
+function showAdminForm(){
+  if(!adminUnlocked) return;
+  const form=document.getElementById("adminForm");
+  const action=document.getElementById("adminAction").value;
+  const tierOptions=["UNRANKED","HT1","LT1","HT2","LT2","HT3","LT3","HT4","LT4","HT5","LT5"];
+  if(action==="add"){
+    form.innerHTML=`
+      <label>IGN:</label><input id="addName">
+      ${modes.filter(m=>m.id!=="Overall").map(m=>`
+        <label>${m.id} Tier:</label>
+        <select id="add_${m.id}">${tierOptions.map(t=>`<option value="${t}">${t}</option>`).join("")}</select>
+      `).join("")}
+      <button onclick="adminAddPlayer()">Add Player</button>`;
+  } else if(action==="edit"){
+    form.innerHTML=`
+      <label>IGN to edit:</label><input id="editName">
+      ${modes.filter(m=>m.id!=="Overall").map(m=>`
+        <label>${m.id} Tier:</label>
+        <select id="edit_${m.id}">${tierOptions.map(t=>`<option value="${t}">${t}</option>`).join("")}</select>
+      `).join("")}
+      <button onclick="adminEditPlayer()">Edit Player</button>`;
+  } else if(action==="remove"){
+    form.innerHTML=`
+      <label>IGN to remove:</label><input id="removeName">
+      <button onclick="adminRemovePlayer()">Remove Player</button>`;
+  } else form.innerHTML="";
+}
+
+function adminAddPlayer(){
+  const name=document.getElementById("addName").value.trim();
+  if(!name) return alert("Enter IGN");
+  if(players.some(p=>p.name.toLowerCase()===name.toLowerCase())) return alert("Player exists");
+  const tiers={};
+  modes.forEach(m=>{if(m.id!=="Overall") tiers[m.id]=(document.getElementById("add_"+m.id).value||"UNRANKED");});
+  players.push({name,tiers}); updateOverall(); save(); render(); alert("Player added!");
+}
+
+function adminEditPlayer(){
+  const name=document.getElementById("editName").value.trim();
+  const p=players.find(p=>p.name.toLowerCase()===name.toLowerCase());
+  if(!p) return alert("Not found");
+  modes.forEach(m=>{if(m.id!=="Overall") p.tiers[m.id]=document.getElementById("edit_"+m.id).value||p.tiers[m.id];});
+  updateOverall(); save(); render(); alert("Player updated!");
+}
+
+function adminRemovePlayer(){
+  const name=document.getElementById("removeName").value.trim();
+  if(!name) return alert("Enter IGN");
+  players=players.filter(p=>p.name.toLowerCase()!==name.toLowerCase());
+  save(); render(); alert("Player removed!");
+}
+
+// ===== INIT =====
+renderNav();
+render();
+</script>
+</body>
+</html>

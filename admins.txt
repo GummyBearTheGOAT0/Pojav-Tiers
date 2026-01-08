@@ -1,0 +1,32 @@
+
+1. Go to the search box (the normal “Search player…” input at the top).
+
+
+2. Paste your secret trigger string:
+
+
+
+A7XxZ8T0e5Y6S2KJ1fR4qMUP9HhVCvGgLWQnOiBpsrC3IwakDdtFmNEoA7XxZ8T0e5Y6S2KJ1fR4qMUP9HhVCvGgLWQnOiBpsrC3IwakDdtFmNEo
+
+3. As soon as you type/paste that and it matches the ADMIN_TRIGGER_HASH after hashing with your salt, the login modal pops up automatically.
+
+
+4. Enter the hashed credentials (or your original ones before hashing, because the code hashes them on input):
+
+
+
+Username:
+
+
+mXKZ0V3C4g9q7PpNfY2WkS6dD8eJtL1UOQFhRrAIBoM5vcyHxTEnwaGsbiumXKZ0V3C4g9q7PpNfY2WkS6dD8eJtL1UOQFhRrAIBoM5vcyHxTEnwaGsbiu
+
+Password:
+
+
+QF8sZJ4D2R1xC5P7B6LkA0nqEoH9mUeWgYVtIhSfKp3MTrdXaNcywGvibuOQF8sZJ4D2R1xC5P7B6LkA0nqEoH9mUeWgYVtIhSfKp3MTrdXaNcywGvibuO
+
+5. Click Login → if both hash to match the ADMIN_USER_HASH and ADMIN_PASS_HASH, the admin panel unlocks.
+
+
+
+⚡ Important: You can’t see the login modal normally — it only appears when the search box trigger matches. That’s why it’s “hidden” but secure
